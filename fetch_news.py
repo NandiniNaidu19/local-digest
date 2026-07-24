@@ -9,7 +9,6 @@ def fetch_articles():
     if feed.bozo:
         print("Warning: Issue parsing feed or feed unavailable.")
     
-    # Display the top 5 articles
     for entry in feed.entries[:5]:
         title = entry.get("title", "No Title")
         link = entry.get("link", "No Link")
