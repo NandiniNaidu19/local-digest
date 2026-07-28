@@ -5,6 +5,7 @@ env/
 # Python Cache & Compiled Files
 __pycache__/
 *.py[cod]
+news.db
 
 # Environment Variables & Secrets
 .env
