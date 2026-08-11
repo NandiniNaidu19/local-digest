@@ -1,11 +1,5 @@
-# Virtual Environment
 venv/
-env/
-
-# Python Cache & Compiled Files
-__pycache__/
-*.py[cod]
-news.db
-
-# Environment Variables & Secrets
 .env
+__pycache__/
+news.db
+check_db.py

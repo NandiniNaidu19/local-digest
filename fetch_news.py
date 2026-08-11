@@ -10,16 +10,17 @@ def init_db():
     cursor = conn.cursor()
 
     cursor.execute(
-        """
-        CREATE TABLE IF NOT EXISTS articles (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            link TEXT UNIQUE NOT NULL,
-            published TEXT,
-            fetched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
     """
+    CREATE TABLE IF NOT EXISTS articles (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        link TEXT UNIQUE NOT NULL,
+        published TEXT,
+        summary TEXT,
+        fetched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )
+"""
+)
 
     conn.commit()
     conn.close()
@@ -34,10 +35,10 @@ def save_articles(articles):
         try:
             cursor.execute(
                 """
-                INSERT INTO articles (title, link, published)
-                VALUES (?, ?, ?)
+                INSERT INTO articles (title, link, published, summary)
+                VALUES (?, ?, ?, ?)
             """,
-                (article["title"], article["link"], article["published"]),
+                (article["title"], article["link"], article["published"], article["summary"]),
             )
             new_count += 1
         except sqlite3.IntegrityError:
@@ -57,21 +58,22 @@ def fetch_and_store_news():
     feed = feedparser.parse(FEED_URL)
 
     if feed.bozo:
-        print("⚠️ Warning: Issue parsing feed or network error.")
+        print("Warning: Issue parsing feed or network error.")
 
     articles_to_insert = []
-    for entry in feed.entries[:10]:  # Grab top 10 articles
+    for entry in feed.entries[:10]:  
         articles_to_insert.append(
             {
                 "title": entry.get("title", "No Title"),
                 "link": entry.get("link", "No Link"),
                 "published": entry.get("published", "No Date"),
+                "summary": entry.get("summary", ""),
             }
         )
 
     saved_count = save_articles(articles_to_insert)
     print(
-        f"✅ Success! Saved {saved_count} new articles to '{DB_NAME}' database."
+        f"Success! Saved {saved_count} new articles to '{DB_NAME}' database."
     )
 
 

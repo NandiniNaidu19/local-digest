@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic News Tracker</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.8rem;
+        }
+
+        p.subtitle {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 16px;
+        }
+
+        .tab-btn, .cat-btn {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active, .cat-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0e7ff;
+            color: #3730a3;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            align-self: flex-start;
+        }
+
+        .summary {
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+        }
+
+        .sources {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            font-size: 0.85rem;
+        }
+
+        .sources-title {
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .sources a {
+            color: var(--primary);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .sources a:hover {
+            text-decoration: underline;
+        }
+
+        .count-badge {
+            font-size: 0.8rem;
+            color: var(--muted);
+            float: right;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--muted);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Civic News Tracker</h1>
+        <p class="subtitle">AI-Clustered Local News & Trending Topics</p>
+    </header>
+
+    <div class="controls">
+        <button class="tab-btn active" onclick="switchView('stories', this)">All Stories</button>
+        <button class="tab-btn" onclick="switchView('trending', this)">Trending Issues</button>
+    </div>
+
+    <div class="controls" id="category-filters">
+        <button class="cat-btn active" onclick="filterCategory('', this)">All Categories</button>
+        <button class="cat-btn" onclick="filterCategory('Infrastructure', this)">Infrastructure</button>
+        <button class="cat-btn" onclick="filterCategory('Governance', this)">Governance</button>
+        <button class="cat-btn" onclick="filterCategory('Traffic', this)">Traffic</button>
+        <button class="cat-btn" onclick="filterCategory('Water', this)">Water</button>
+        <button class="cat-btn" onclick="filterCategory('Sanitation', this)">Sanitation</button>
+    </div>
+
+    <div id="news-grid" class="grid">
+        <div class="loading">Loading news stories...</div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://127.0.0.1:5000/api";
+    let currentView = "stories";
+    let selectedCategory = "";
+
+    async function loadNews() {
+        const grid = document.getElementById("news-grid");
+        grid.innerHTML = '<div class="loading">Loading news stories...</div>';
+
+        let url = `${API_BASE}/${currentView}`;
+        if (selectedCategory && currentView === "articles") {
+            url = `${API_BASE}/articles?category=${encodeURIComponent(selectedCategory)}`;
+        }
+
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            renderCards(data.stories || data.trending_stories || data.articles || []);
+        } catch (err) {
+            grid.innerHTML = '<div class="loading">Error loading data. Ensure Flask server is running on port 5000.</div>';
+        }
+    }
+
+    function renderCards(items) {
+        const grid = document.getElementById("news-grid");
+        if (items.length === 0) {
+            grid.innerHTML = '<div class="loading">No news stories found.</div>';
+            return;
+        }
+
+        grid.innerHTML = items.map(item => {
+            const category = item.category || "General";
+            const summary = item.summary || item.llm_summary || "No summary available.";
+            const count = item.coverage_count ? `<span class="count-badge">${item.coverage_count} articles</span>` : '';
+            
+            let sourcesHTML = '';
+            if (item.headlines && item.sources) {
+                sourcesHTML = item.headlines.map((title, idx) => 
+                    `<a href="${item.sources[idx]}" target="_blank" rel="noopener">${title}</a>`
+                ).join('');
+            } else if (item.link) {
+                sourcesHTML = `<a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>`;
+            }
+
+            return `
+                <div class="card">
+                    <div>
+                        <span class="badge">${category}</span> ${count}
+                        <div class="summary">${summary}</div>
+                    </div>
+                    <div class="sources">
+                        <div class="sources-title">Coverage Sources:</div>
+                        ${sourcesHTML}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function switchView(view, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentView = view;
+        loadNews();
+    }
+
+    function filterCategory(cat, btn) {
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedCategory = cat;
+        if (cat !== "") {
+            currentView = "articles";
+        }
+        loadNews();
+    }
+
+    // Initial Load
+    loadNews();
+</script>
+
+</body>
+</html>
