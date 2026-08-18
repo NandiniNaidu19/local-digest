@@ -1,8 +1,13 @@
 import json
+import os
 import sqlite3
 import time
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
+# Load environment variables from .env file
+load_dotenv()
 
 # Initialize client using GEMINI_API_KEY environment variable
 client = genai.Client()
@@ -57,7 +62,7 @@ def fetch_unprocessed_articles(batch_size=3):
 
 
 def process_with_gemini(articles_data):
-    """Sends articles to Gemini using gemini-2.0-flash with retry handling."""
+    """Sends articles to Gemini using gemini-2.5-flash with retry handling."""
     prompt = f"""
     Analyze the following news articles:
     {json.dumps(articles_data, indent=2)}
@@ -72,7 +77,7 @@ def process_with_gemini(articles_data):
     for attempt in range(max_retries):
         try:
             response = client.models.generate_content(
-                model="gemini-2.0-flash",
+                model="gemini-3.6-flash",
                 contents=prompt,
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
