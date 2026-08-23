@@ -1,253 +1,355 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Civic News Tracker</title>
+    <title>The Local Digest</title>
+    <!-- Inter & Newsreader typography for high-end editorial feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+    
     <style>
-        :root {
-            --bg: #f8fafc;
-            --card-bg: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --primary: #2563eb;
-            --border: #e2e8f0;
+        :root[data-theme="light"] {
+            --bg: #faf9f6;              /* Warm off-white paper tone */
+            --surface: #ffffff;
+            --text-main: #111111;      /* Deep charcoal */
+            --text-muted: #666666;     /* Slate grey */
+            --border: #e2e0d8;         /* Subdued warm border */
+            --accent: #222222;         /* High-contrast dark active state */
+            --pill-hover: #f0eee6;
+            --tag-bg: #f2f0e9;
         }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            margin: 0;
-            padding: 24px;
-            line-height: 1.5;
+        :root[data-theme="dark"] {
+            --bg: #121212;              /* Warm dark grey */
+            --surface: #1a1a1a;
+            --text-main: #ededed;
+            --text-muted: #a0a0a0;
+            --border: #2e2e2e;
+            --accent: #ffffff;
+            --pill-hover: #262626;
+            --tag-bg: #242424;
         }
 
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.15s ease, border-color 0.15s ease; }
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background: var(--bg); 
+            color: var(--text-main); 
+            padding: 3rem 1.5rem;
+            -webkit-font-smoothing: antialiased;
         }
 
-        header {
-            margin-bottom: 24px;
-        }
+        .container { max-width: 1100px; margin: 0 auto; }
 
-        h1 {
-            margin: 0 0 8px 0;
-            font-size: 1.8rem;
+        /* Header & Masthead */
+        header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-end; 
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--text-main);
+            margin-bottom: 2rem;
         }
-
-        p.subtitle {
-            margin: 0;
-            color: var(--muted);
-        }
-
-        .controls {
+        
+        .brand {
             display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 24px;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 16px;
+            flex-direction: column;
+            gap: 0.25rem;
         }
 
-        .tab-btn, .cat-btn {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            padding: 8px 16px;
-            border-radius: 20px;
-            cursor: pointer;
-            font-size: 0.9rem;
+        h1 { 
+            font-family: 'Newsreader', serif;
+            font-size: 2.8rem; 
+            font-weight: 400; 
+            letter-spacing: -0.02em;
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
             font-weight: 500;
-            transition: all 0.2s ease;
         }
 
-        .tab-btn.active, .cat-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
+        .theme-toggle {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.4rem 0.9rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+        .theme-toggle:hover { background: var(--pill-hover); }
+
+        /* Controls Section */
+        .controls { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1.2rem; 
+            margin-bottom: 3rem; 
         }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
+        .search-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-bar {
+            width: 100%; 
+            padding: 0.9rem 1rem; 
+            border-radius: 0px;
+            border: none;
+            border-bottom: 1px solid var(--border); 
+            background: transparent; 
+            color: var(--text-main); 
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            outline: none;
+        }
+        .search-bar:focus {
+            border-bottom-color: var(--text-main);
+        }
+
+        .categories { 
+            display: flex; 
+            gap: 0.5rem; 
+            flex-wrap: wrap; 
+        }
+
+        .chip {
+            padding: 0.4rem 0.8rem; 
+            border-radius: 4px; 
+            background: transparent;
+            color: var(--text-muted); 
+            border: 1px solid var(--border); 
+            cursor: pointer; 
+            font-size: 0.8rem; 
+            font-weight: 500;
+        }
+        .chip:hover { background: var(--pill-hover); color: var(--text-main); }
+        .chip.active { 
+            background: var(--accent); 
+            color: var(--bg); 
+            border-color: var(--accent);
+        }
+
+        /* News Grid Layout */
+        .news-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+            gap: 2.5rem 2rem; 
         }
 
         .card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
         }
 
-        .badge {
-            display: inline-block;
-            background: #e0e7ff;
-            color: #3730a3;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 12px;
+        .card-meta { 
+            display: flex; 
+            align-items: center; 
+            gap: 0.75rem; 
+        }
+
+        .tag { 
+            background: var(--tag-bg); 
+            color: var(--text-main); 
+            padding: 0.25rem 0.5rem; 
+            border-radius: 3px; 
+            font-size: 0.7rem; 
+            font-weight: 600; 
             text-transform: uppercase;
-            margin-bottom: 12px;
-            align-self: flex-start;
+            letter-spacing: 0.05em;
         }
 
-        .summary {
-            font-size: 0.95rem;
-            margin-bottom: 16px;
+        .time { 
+            font-size: 0.75rem; 
+            color: var(--text-muted); 
         }
 
-        .sources {
-            border-top: 1px solid var(--border);
-            padding-top: 12px;
-            font-size: 0.85rem;
+        .title { 
+            font-family: 'Newsreader', serif;
+            font-size: 1.35rem; 
+            font-weight: 500; 
+            line-height: 1.3; 
+            color: var(--text-main); 
+            text-decoration: none; 
         }
-
-        .sources-title {
-            color: var(--muted);
-            font-weight: 600;
-            margin-bottom: 6px;
-        }
-
-        .sources a {
-            color: var(--primary);
-            text-decoration: none;
-            display: block;
-            margin-bottom: 4px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
-        .sources a:hover {
+        .title:hover { 
             text-decoration: underline;
+            text-underline-offset: 4px;
         }
 
-        .count-badge {
-            font-size: 0.8rem;
-            color: var(--muted);
-            float: right;
+        .summary { 
+            font-size: 0.88rem; 
+            color: var(--text-muted); 
+            line-height: 1.6; 
+            font-weight: 400;
         }
 
-        .loading {
-            text-align: center;
-            padding: 40px;
-            color: var(--muted);
+        .empty-state { 
+            text-align: center; 
+            color: var(--text-muted); 
+            grid-column: 1 / -1; 
+            padding: 4rem 0; 
+            font-family: 'Newsreader', serif;
+            font-size: 1.2rem;
+            font-style: italic;
         }
     </style>
 </head>
 <body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <h1>The Local Digest</h1>
+                <span class="subtitle">Automated Intelligence Briefing</span>
+            </div>
+            <button class="theme-toggle" id="themeToggle">Dark Mode</button>
+        </header>
 
-<div class="container">
-    <header>
-        <h1>Civic News Tracker</h1>
-        <p class="subtitle">AI-Clustered Local News & Trending Topics</p>
-    </header>
+        <div class="controls">
+            <div class="search-wrapper">
+                <input type="text" id="searchInput" class="search-bar" placeholder="Search coverage by keyword, topic, or source...">
+            </div>
+            <div class="categories" id="categoryChips">
+                <button class="chip active" data-cat="ALL">All Topics</button>
+                <button class="chip" data-cat="Infrastructure">Infrastructure</button>
+                <button class="chip" data-cat="Governance">Governance</button>
+                <button class="chip" data-cat="Economy">Economy</button>
+                <button class="chip" data-cat="Traffic">Traffic</button>
+                <button class="chip" data-cat="National">National</button>
+                <button class="chip" data-cat="Technology">Technology</button>
+            </div>
+        </div>
 
-    <div class="controls">
-        <button class="tab-btn active" onclick="switchView('stories', this)">All Stories</button>
-        <button class="tab-btn" onclick="switchView('trending', this)">Trending Issues</button>
+        <div class="news-grid" id="newsGrid">
+            <div class="empty-state">Loading latest briefing...</div>
+        </div>
     </div>
 
-    <div class="controls" id="category-filters">
-        <button class="cat-btn active" onclick="filterCategory('', this)">All Categories</button>
-        <button class="cat-btn" onclick="filterCategory('Infrastructure', this)">Infrastructure</button>
-        <button class="cat-btn" onclick="filterCategory('Governance', this)">Governance</button>
-        <button class="cat-btn" onclick="filterCategory('Traffic', this)">Traffic</button>
-        <button class="cat-btn" onclick="filterCategory('Water', this)">Water</button>
-        <button class="cat-btn" onclick="filterCategory('Sanitation', this)">Sanitation</button>
-    </div>
+    <script>
+        let allArticles = [];
+        let activeCategory = 'ALL';
 
-    <div id="news-grid" class="grid">
-        <div class="loading">Loading news stories...</div>
-    </div>
-</div>
+        // 1. Theme Toggle
+        const themeBtn = document.getElementById('themeToggle');
+        themeBtn.addEventListener('click', () => {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', next);
+            themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+        });
 
-<script>
-    const API_BASE = "http://127.0.0.1:5000/api";
-    let currentView = "stories";
-    let selectedCategory = "";
-
-    async function loadNews() {
-        const grid = document.getElementById("news-grid");
-        grid.innerHTML = '<div class="loading">Loading news stories...</div>';
-
-        let url = `${API_BASE}/${currentView}`;
-        if (selectedCategory && currentView === "articles") {
-            url = `${API_BASE}/articles?category=${encodeURIComponent(selectedCategory)}`;
-        }
-
-        try {
-            const res = await fetch(url);
-            const data = await res.json();
-            renderCards(data.stories || data.trending_stories || data.articles || []);
-        } catch (err) {
-            grid.innerHTML = '<div class="loading">Error loading data. Ensure Flask server is running on port 5000.</div>';
-        }
-    }
-
-    function renderCards(items) {
-        const grid = document.getElementById("news-grid");
-        if (items.length === 0) {
-            grid.innerHTML = '<div class="loading">No news stories found.</div>';
-            return;
-        }
-
-        grid.innerHTML = items.map(item => {
-            const category = item.category || "General";
-            const summary = item.summary || item.llm_summary || "No summary available.";
-            const count = item.coverage_count ? `<span class="count-badge">${item.coverage_count} articles</span>` : '';
+        // 2. Relative Time Formatter
+        function timeAgo(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            if (isNaN(date.getTime())) return dateString;
             
-            let sourcesHTML = '';
-            if (item.headlines && item.sources) {
-                sourcesHTML = item.headlines.map((title, idx) => 
-                    `<a href="${item.sources[idx]}" target="_blank" rel="noopener">${title}</a>`
-                ).join('');
-            } else if (item.link) {
-                sourcesHTML = `<a href="${item.link}" target="_blank" rel="noopener">${item.title}</a>`;
+            const seconds = Math.floor((new Date() - date) / 1000);
+            if (seconds < 60) return 'Just now';
+            const minutes = Math.floor(seconds / 60);
+            if (minutes < 60) return `${minutes}m ago`;
+            const hours = Math.floor(minutes / 60);
+            if (hours < 24) return `${hours}h ago`;
+            return `${Math.floor(hours / 24)}d ago`;
+        }
+
+        // 3. Fetch Data from Flask Endpoint
+        async function fetchNews() {
+            try {
+                const res = await fetch('http://127.0.0.1:5000/api/news');
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                allArticles = await res.json();
+                renderNews();
+            } catch (err) {
+                console.error("Fetch error:", err);
+                document.getElementById('newsGrid').innerHTML = 
+                    `<div class="empty-state">Unable to load briefing: ${err.message}. Ensure backend is running.</div>`;
+            }
+        }
+
+        // 4. Render & Filter
+        function renderNews() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('newsGrid');
+
+            const filtered = allArticles.filter(item => {
+                const itemCat = item.category || 'General';
+                const itemTitle = (item.title || '').toLowerCase();
+                const itemSummary = (item.llm_summary || item.summary || '').toLowerCase();
+
+                const matchesCategory = activeCategory === 'ALL' || itemCat.toLowerCase() === activeCategory.toLowerCase();
+                const matchesSearch = itemTitle.includes(search) || itemSummary.includes(search);
+                
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="empty-state">No stories match your current filter.</div>`;
+                return;
             }
 
-            return `
-                <div class="card">
-                    <div>
-                        <span class="badge">${category}</span> ${count}
-                        <div class="summary">${summary}</div>
-                    </div>
-                    <div class="sources">
-                        <div class="sources-title">Coverage Sources:</div>
-                        ${sourcesHTML}
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
+            grid.innerHTML = filtered.map(item => {
+                const displayCategory = item.category || 'General';
+                const displayTitle = item.title || 'Untitled Article';
+                const displaySummary = item.llm_summary || item.summary || 'No summary available.';
+                const dateVal = item.published || item.fetched_at;
 
-    function switchView(view, btn) {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentView = view;
-        loadNews();
-    }
-
-    function filterCategory(cat, btn) {
-        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        selectedCategory = cat;
-        if (cat !== "") {
-            currentView = "articles";
+                return `
+                    <article class="card">
+                        <div>
+                            <div class="card-meta">
+                                <span class="tag">${escapeHtml(displayCategory)}</span>
+                                <span class="time">${timeAgo(dateVal)}</span>
+                            </div>
+                            <a href="${escapeHtml(item.link)}" target="_blank" rel="noopener noreferrer" class="title" style="margin-top: 0.6rem; display: inline-block;">
+                                ${escapeHtml(displayTitle)}
+                            </a>
+                        </div>
+                        <p class="summary">${escapeHtml(displaySummary)}</p>
+                    </article>
+                `;
+            }).join('');
         }
-        loadNews();
-    }
 
-    // Initial Load
-    loadNews();
-</script>
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
 
+        // 5. Event Handlers
+        document.getElementById('searchInput').addEventListener('input', renderNews);
+        
+        document.getElementById('categoryChips').addEventListener('click', (e) => {
+            if (e.target.classList.contains('chip')) {
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                e.target.classList.add('active');
+                activeCategory = e.target.getAttribute('data-cat');
+                renderNews();
+            }
+        });
+
+        // Initialize on load
+        fetchNews();
+    </script>
 </body>
 </html>
