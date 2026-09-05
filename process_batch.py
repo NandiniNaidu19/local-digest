@@ -6,16 +6,14 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-# Load environment variables from .env file
 load_dotenv()
 
-# Initialize client using GEMINI_API_KEY environment variable
 client = genai.Client()
 DB_PATH = "news.db"
 
 
 def ensure_columns_exist():
-    """Ensures database schema has required tracking columns."""
+    """Ensures database schema has required tracking columns in the articles table."""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
@@ -34,7 +32,7 @@ def ensure_columns_exist():
 
 
 def fetch_unprocessed_articles(batch_size=3):
-    """Retrieves unprocessed articles from SQLite."""
+    """Retrieves unprocessed articles from the articles table in SQLite."""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
@@ -54,7 +52,7 @@ def fetch_unprocessed_articles(batch_size=3):
         {
             "id": row[0],
             "title": row[1],
-            "body": row[2][:500] if row[2] else "",  # Truncated to stay under token limits
+            "body": row[2][:500] if row[2] else "",
             "source": row[3],
         }
         for row in rows
@@ -62,14 +60,14 @@ def fetch_unprocessed_articles(batch_size=3):
 
 
 def process_with_gemini(articles_data):
-    """Sends articles to Gemini using gemini-2.5-flash with retry handling."""
+    """Sends articles to Gemini with retry handling for rate limits."""
     prompt = f"""
     Analyze the following news articles:
     {json.dumps(articles_data, indent=2)}
 
     Tasks:
     1. Provide a concise 2-line summary for each.
-    2. Assign a broad category (Infrastructure, Governance, Economy, Traffic, National, Technology).
+    2. Assign a broad category (Infrastructure, Governance, Economy, Traffic, National, Technology, Sports, World).
     3. Cluster identical stories with a shared `story_id` (e.g. "story_01"). Unique stories get distinct IDs.
     """
 
@@ -116,7 +114,7 @@ def process_with_gemini(articles_data):
 
 
 def save_enrichment_results(results):
-    """Saves generated LLM summaries, categories, and story IDs back to SQLite."""
+    """Saves generated LLM summaries, categories, and story IDs back to the articles table in SQLite."""
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
 
